@@ -148,6 +148,20 @@ def test_unclosed_content_block_metadata_raises(tmp_path: Path) -> None:
         expand(body, source, tmp_path)
 
 
+def test_unresolvable_image_reference_is_left_untouched(tmp_path: Path) -> None:
+    """A plain `![]()` destination that isn't a local file under `root` is
+    left as-is rather than erroring -- unlike an explicit content block,
+    it isn't a clear enough signal that a local file was intended, and the
+    consuming application may resolve it another way (e.g. a shared asset
+    directory outside this document's own folder).
+    """
+    source = tmp_path / "post.md"
+    body = "![shared](shared.png)\n"
+    source.write_text(body, encoding="utf-8")
+
+    assert expand(body, source, tmp_path) == "![shared](shared.png)"
+
+
 def test_absolute_referenced_paths_are_rejected(tmp_path: Path) -> None:
     source = tmp_path / "post.md"
     body = "//evil.txt\n"

@@ -246,7 +246,16 @@ def _rebase_image_destinations(line: str, source: Path, root: Path) -> str:
         parsed = urlparse(destination)
         if parsed.scheme or destination.startswith("//"):
             return match.group(0)
-        path = _safe_child_path(source.parent, Path(unquote(destination)), root)
+        try:
+            path = _safe_child_path(source.parent, Path(unquote(destination)), root)
+        except WriterMdError:
+            # Not every `![]()` destination in a document is a local file
+            # relative to this one -- it may be resolved another way by
+            # the consuming application (e.g. a site-wide asset lookup).
+            # Only an explicit content block (handled above, not here) is
+            # a firm enough signal of intent to treat resolution failure
+            # as an error.
+            return match.group(0)
         rebased = path.relative_to(root).as_posix()
         replacement = f"<{rebased}>" if " " in rebased else rebased
         return match.group(0).replace(raw_destination, replacement, 1)
