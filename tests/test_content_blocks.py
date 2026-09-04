@@ -50,6 +50,21 @@ def test_unrecognized_extension_becomes_a_fenced_code_block(tmp_path: Path) -> N
     assert expand(body, source, tmp_path) == "```py\nprint('hello')\n```"
 
 
+def test_relative_root_resolves_correctly(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A caller may pass a relative `root` (e.g. a site invoked as `.`
+    from its own directory) -- it must be resolved before being compared
+    against the resolved candidate path, or every reference would appear
+    to escape it.
+    """
+    (tmp_path / "photo.jpg").write_bytes(b"image")
+    source = tmp_path / "post.md"
+    body = 'photo.jpg "A caption"\n'
+    source.write_text(body, encoding="utf-8")
+
+    monkeypatch.chdir(tmp_path)
+    assert expand(body, source, Path(".")) == '![A caption](photo.jpg "A caption")'
+
+
 def test_nested_content_block_images_are_rebased_to_root(tmp_path: Path) -> None:
     parts = tmp_path / "parts"
     parts.mkdir()

@@ -58,7 +58,13 @@ def expand_content_blocks(
     merged with each included file's own front matter. `stack` tracks the
     inclusion chain to detect recursion; pass `(current_file,)` on the
     first call.
+
+    `root` need not be absolute or symlink-free -- it's resolved here so
+    that every boundary check below compares like with like, regardless
+    of whether the caller passed a relative path (e.g. a site root of
+    `.`).
     """
+    root = root.resolve()
     normalized_metadata = normalize_metadata(metadata or {})
     lines = text.splitlines()
     output: list[str] = []
