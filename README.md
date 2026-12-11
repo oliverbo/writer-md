@@ -18,3 +18,14 @@ This package only parses. It has no opinion on what happens to the result — st
 uv sync
 uv run pytest
 ```
+
+To try the renderer on a Markdown file without updating a consuming application:
+
+```bash
+./render.sh /path/to/note.md
+./render.sh /path/to/note.md > /tmp/note.html
+```
+
+The script uses this checkout via `uv` and writes HTML to standard output. You can
+also invoke it by its full path from another directory; relative input paths are
+resolved from your current directory.
